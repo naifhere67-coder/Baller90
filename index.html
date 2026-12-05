@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -169,7 +170,7 @@ html[dir="rtl"] .score{text-align:left}html[dir="rtl"] .match-time{text-align:ri
   <nav class="nav" aria-label="Main navigation">
     <button class="active" data-page="home" data-i18n="home">Home</button><button data-page="matches" data-i18n="matches">Matches</button><button data-page="leagues" data-i18n="leagues">Leagues</button><button data-page="players" data-i18n="players">Players</button>
   </nav>
-  <div class="right-tools"><span class="pill"><span class="live-dot"></span>DEMO MODE</span><select class="select" id="languageSelect" aria-label="Choose language" onchange="setLanguage(this.value)"><option value="en">EN</option><option value="ar">عربي</option><option value="es">ES</option></select><select class="select" id="themeSelect" aria-label="Choose theme"><option value="gold">Gold theme</option><option value="purple">Purple theme</option><option value="blue">Blue theme</option><option value="green">Green theme</option></select></div>
+  <div class="right-tools"><span class="pill"><span class="live-dot"></span>LIVE SCORES</span><select class="select" id="languageSelect" aria-label="Choose language" onchange="setLanguage(this.value)"><option value="en">EN</option><option value="ar">عربي</option><option value="es">ES</option></select><select class="select" id="themeSelect" aria-label="Choose theme"><option value="gold">Gold theme</option><option value="purple">Purple theme</option><option value="blue">Blue theme</option><option value="green">Green theme</option></select></div>
 </header>
 <main>
 <section class="page active" id="home">
@@ -177,7 +178,7 @@ html[dir="rtl"] .score{text-align:left}html[dir="rtl"] .match-time{text-align:ri
     <div class="hero-main"><div class="eyebrow" data-i18n="homeOfFootball">The home of football</div><h1>EVERY MATCH.<br><span style="color:var(--accent)">EVERY MOMENT.</span></h1><p>Your football world in one place. Follow the action, explore leagues, and keep up with the players making the difference.</p><div class="hero-actions"><button class="primary" onclick="go('matches')">Explore matches ↗</button><button class="secondary" onclick="go('leagues')">View leagues</button></div></div>
     <div class="hero-side"><div><div class="side-title">Your football hub</div><div class="big-number">BALLER<span>90</span></div></div><div class="side-foot">Live scores · Fixtures · Tables · Player stats<br><span style="color:var(--accent)">Built for football fans.</span></div></div>
   </div>
-  <div class="section-head"><h2 data-i18n="matchCentre">Match centre</h2><small><span class="live-dot"></span>Sample match data</small></div>
+  <div class="section-head"><h2 data-i18n="matchCentre">Match centre</h2><small><span class="live-dot"></span>Live match data</small></div>
   <div class="grid">
     <div class="panel"><div class="panel-head"><h3 data-i18n="featuredMatches">Featured matches</h3><button class="tab" onclick="go('matches')">All matches →</button></div><div class="panel-body" id="homeMatches"></div></div>
     <div class="panel"><div class="panel-head"><h3 data-i18n="popularLeagues">Popular leagues</h3><button class="tab" onclick="go('leagues')">All leagues →</button></div><div class="panel-body" id="homeLeagues"></div></div>
@@ -186,7 +187,7 @@ html[dir="rtl"] .score{text-align:left}html[dir="rtl"] .match-time{text-align:ri
 <section class="page" id="matches">
   <div class="section-head"><h2 data-i18n="matches">Matches</h2><small>Fixtures and results</small></div>
   <div class="toolbar"><input class="search" id="matchSearch" placeholder="Search teams or competitions…" data-i18n-placeholder="searchMatches"><select class="select" id="matchFilter"><option value="all">All competitions</option><option>Premier League</option><option>La Liga</option><option>Champions League</option><option>Saudi Pro League</option></select></div>
-  <div class="panel"><div class="panel-head"><h3 data-i18n="matchList">Match list</h3><span class="eyebrow">DEMO FIXTURES</span></div><div class="panel-body" id="allMatches"></div></div>
+  <div class="panel"><div class="panel-head"><h3 data-i18n="matchList">Match list</h3><span class="eyebrow"></span></div><div class="panel-body" id="allMatches"></div></div>
 </section>
 <section class="page" id="leagues">
   <div class="section-head"><h2 data-i18n="leagueTables">League tables</h2><small>Sample standings</small></div>
@@ -199,7 +200,7 @@ html[dir="rtl"] .score{text-align:left}html[dir="rtl"] .match-time{text-align:ri
   <div class="player-grid" id="playerGrid"></div>
 </section>
 </main>
-<footer class="footer">© 2026 <b>BALLER90</b> · EVERY MATCH. EVERY MOMENT. · Prototype only: scores, fixtures, tables and player statistics are illustrative demo data, not live or verified football information.</footer>
+<footer class="footer">© 2026 <b>BALLER90</b> · EVERY MATCH. EVERY MOMENT. · Live match data provided by API-Football. League tables and player statistics are currently demo data.</footer>
 <nav class="mobile-nav"><button class="active" data-page="home">⌂<span>Home</span></button><button data-page="matches">◷<span>Matches</span></button><button data-page="leagues">▤<span>Leagues</span></button><button data-page="players">♙<span>Players</span></button></nav>
 <div class="toast" id="toast"></div>
 <script>
@@ -220,8 +221,90 @@ const tables={
 const players=[
  ["Kylian Mbappé","Real Madrid","ST",9.2,12,5],["Erling Haaland","Man City","ST",9.0,14,2],["Mohamed Salah","Liverpool","RW",8.9,10,7],["Lamine Yamal","Barcelona","RW",8.7,6,8],["Bukayo Saka","Arsenal","RW",8.6,7,6],["Salem Al-Dawsari","Al Hilal","LW",8.5,8,4]
 ];
-function matchHTML(m){return `<div class="match"><div class="match-time"><b>${m.date}</b>${m.time}<br><span style="font-size:9px">${m.comp}</span></div><div class="teams"><div class="team"><span class="crest">${m.hc}</span>${m.home}</div><div class="team"><span class="crest">${m.ac}</span>${m.away}</div></div><div class="score">${m.status==="FT"?`<span class="winner">${m.h}</span> : ${m.a}<br><span style="color:var(--muted);font-size:9px">FULL TIME</span>`:`— : —<br><span style="color:var(--muted);font-size:9px">${m.status}</span>`}</div></div>`}
-function renderMatches(){document.getElementById("homeMatches").innerHTML=matches.slice(0,3).map(matchHTML).join("");const q=(document.getElementById("matchSearch")?.value||"").toLowerCase();const f=document.getElementById("matchFilter")?.value||"all";const arr=matches.filter(m=>(f==="all"||m.comp===f)&&(`${m.home} ${m.away} ${m.comp}`.toLowerCase().includes(q)));document.getElementById("allMatches").innerHTML=arr.length?arr.map(matchHTML).join(""):`<div class="empty">No matches found. Try another search.</div>`}
+let liveMatches = [];
+
+async function loadLiveMatches() {
+  try {
+    const response = await fetch("/api/live");
+
+    if (!response.ok) {
+      throw new Error("Live data request failed");
+    }
+
+    const data = await response.json();
+
+    liveMatches = data.response.map(item => {
+      const fixture = item.fixture;
+      const status = fixture.status.short;
+
+      return {
+        comp: item.league.name,
+        date: new Date(fixture.date).toLocaleDateString(),
+        time: status === "NS"
+          ? new Date(fixture.date).toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit"
+            })
+          : (fixture.status.elapsed != null
+              ? fixture.status.elapsed + "'"
+              : status),
+        home: item.teams.home.name,
+        away: item.teams.away.name,
+        h: item.goals.home ?? 0,
+        a: item.goals.away ?? 0,
+        status: ["1H", "2H", "HT", "ET", "P", "LIVE"].includes(status)
+          ? "LIVE"
+          : status === "FT" ? "FT" : "UPCOMING",
+        hc: item.teams.home.name.charAt(0),
+        ac: item.teams.away.name.charAt(0)
+      };
+    });
+
+    renderMatches();
+
+  } catch (error) {
+    console.error("Live matches error:", error);
+  }
+}
+
+function matchHTML(m){
+return `<div class="match">
+<div class="match-time">
+<b>${m.date}</b>${m.time}<br>
+<span style="font-size:9px">${m.comp}</span>
+</div>
+<div class="teams">
+<div class="team"><span class="crest">${m.hc}</span>${m.home}</div>
+<div class="team"><span class="crest">${m.ac}</span>${m.away}</div>
+</div>
+<div class="score">
+${m.status==="LIVE"||m.status==="FT"
+?`<span class="winner">${m.h}</span> : ${m.a}<br><span style="color:var(--red);font-size:9px">${m.status}</span>`
+:`— : —<br><span style="color:var(--muted);font-size:9px">${m.status}</span>`}
+</div>
+</div>`;
+                                                                                                                                        }
+
+function renderMatches(){
+  const q=(document.getElementById("matchSearch")?.value||"").toLowerCase();
+  const f=document.getElementById("matchFilter")?.value||"all";
+
+  const arr=liveMatches.filter(m=>
+    (f==="all"||m.comp===f||(f==="Champions League"&&m.comp==="UEFA Champions League"))&&
+    (`${m.home} ${m.away} ${m.comp}`.toLowerCase().includes(q))
+  );
+
+  document.getElementById("homeMatches").innerHTML=
+    liveMatches.length
+      ? liveMatches.slice(0,3).map(matchHTML).join("")
+      : `<div class="empty">No live matches right now.</div>`;
+
+  document.getElementById("allMatches").innerHTML=
+    arr.length
+      ? arr.map(matchHTML).join("")
+      : `<div class="empty">No live matches found.</div>`;
+}
+
 function renderLeagues(){document.getElementById("homeLeagues").innerHTML=leagues.map(l=>`<div class="league-row"><div class="league-left"><span class="league-icon">${l[0]}</span><span>${l[1]}<br><small style="color:var(--muted);font-weight:400">${l[2]}</small></span></div><span style="color:var(--muted)">›</span></div>`).join("")}
 function renderTable(){const name=document.getElementById("leagueSelect").value;document.getElementById("tableTitle").textContent=name;document.getElementById("tableBody").innerHTML=tables[name].map((r,i)=>`<tr><td class="rank">${i+1}</td><td class="club">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td class="pts">${r[5]}</td></tr>`).join("")}
 function renderPlayers(){const q=(document.getElementById("playerSearch")?.value||"").toLowerCase();const arr=players.filter(p=>(p[0]+" "+p[1]).toLowerCase().includes(q));document.getElementById("playerGrid").innerHTML=arr.map(p=>`<article class="player"><div class="player-top"><div class="avatar">${p[0].split(" ").map(x=>x[0]).slice(0,2).join("")}</div><div class="rating">${p[3].toFixed(1)} <span style="font-size:10px">★</span></div></div><h4>${p[0]}</h4><p>${p[1]} · ${p[2]}</p><div class="stats"><div><b>${p[4]}</b>Goals</div><div><b>${p[5]}</b>Assists</div><div><b>${p[3].toFixed(1)}</b>Rating</div></div></article>`).join("")||`<div class="empty">No players found.</div>`}
@@ -255,7 +338,12 @@ function setLanguage(code){
 function enterSite(code){setLanguage(code);document.getElementById("languageGate").classList.add("hidden");}
 (function initLanguageGate(){let saved=null;try{saved=sessionStorage.getItem("baller90-language")}catch(e){}if(saved){setLanguage(saved);document.getElementById("languageGate").classList.add("hidden")}})();
 
-renderMatches();renderLeagues();renderTable();renderPlayers();
+renderMatches();
+renderLeagues();
+renderTable();
+renderPlayers();
+loadLiveMatches();
 </script>
 </body>
 </html>
+ 
