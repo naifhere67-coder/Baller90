@@ -25,7 +25,23 @@ main{max-width:1240px;margin:0 auto;padding:28px 22px 90px}.hero{display:grid;gr
 .mobile-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:#0d0f14f5;border-top:1px solid var(--line);padding:7px 5px calc(7px + env(safe-area-inset-bottom));z-index:20;justify-content:space-around}.mobile-nav button{font-size:10px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;align-items:center}
 .toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#252a33;border:1px solid var(--line);padding:11px 16px;border-radius:10px;font-size:12px;opacity:0;pointer-events:none;transition:.25s;z-index:30}.toast.show{opacity:1}
 html[dir="rtl"] .score{text-align:left}html[dir="rtl"] .match-time{text-align:right}html[dir="rtl"] .hero-main,html[dir="rtl"] .hero-side{text-align:right}html[dir="rtl"] .section-head,html[dir="rtl"] .panel-head{direction:rtl}\n@media(max-width:800px){.topbar{padding:0 16px;height:66px}.nav{display:none}.hero{grid-template-columns:1fr}.hero-side{min-height:130px}.grid{grid-template-columns:1fr}.player-grid{grid-template-columns:repeat(2,1fr)}main{padding:20px 14px 95px}.mobile-nav{display:flex}.right-tools .pill:first-child{display:none}}
-@media(max-width:460px){.brand{font-size:23px}.brand-mark{width:30px;height:30px}.hero-main{padding:22px;min-height:230px}.hero-main:after{font-size:150px}.player-grid{grid-template-columns:1fr}.match{grid-template-columns:58px 1fr 48px;gap:7px}.match-time{font-size:10px}.team{font-size:12px}}
+@media(max-width:460px){
+  .brand{font-size:26px}
+  .brand-mark{width:34px;height:34px}
+  main{padding:16px 12px 100px}
+  .hero-main{padding:26px 20px;min-height:260px}
+  .hero h1{font-size:34px}
+  .hero p{font-size:16px;line-height:1.7}
+  .hero-side{padding:22px;min-height:150px}
+  .section-head h2{font-size:22px}
+  .panel-head{padding:20px}
+  .panel-body{padding:12px 16px}
+  .match{padding:18px 0;grid-template-columns:65px 1fr 55px}
+  .team{font-size:14px}
+  .match-time{font-size:12px}
+  .player-grid{grid-template-columns:1fr}
+  .player{padding:22px}
+}
 </style>
 </head>
 <body>
