@@ -1,3 +1,4 @@
+
 module.exports = async (req, res) => {
   if (req.method !== "GET") {
     return res.status(405).json({
@@ -5,30 +6,28 @@ module.exports = async (req, res) => {
     });
   }
 
-  const league = req.query.league;
-  const season = req.query.season;
+  const league = (req.query.league || "").toUpperCase();
 
-  if (!/^\d+$/.test(league || "") ||
-      !/^\d{4}$/.test(season || "")) {
+  if (!/^[A-Z0-9]{2,5}$/.test(league)) {
     return res.status(400).json({
-      error: "Invalid league or season"
+      error: "Invalid league code"
     });
   }
 
-  const apiKey = process.env.API_FOOTBALL_KEY;
+  const apiKey = process.env.FOOTBALL_DATA_TOKEN;
 
   if (!apiKey) {
     return res.status(500).json({
-      error: "API key is missing"
+      error: "Football data token is missing"
     });
   }
 
   try {
     const response = await fetch(
-      `https://v3.football.api-sports.io/standings?league=${league}&season=${season}`,
+      `https://api.football-data.org/v4/competitions/${league}/standings`,
       {
         headers: {
-          "x-apisports-key": apiKey
+          "X-Auth-Token": apiKey
         }
       }
     );
@@ -37,7 +36,8 @@ module.exports = async (req, res) => {
 
     if (!response.ok) {
       return res.status(502).json({
-        error: "Standings API request failed"
+        error: "Standings request failed",
+        details: data.message || "Check league access and API plan"
       });
     }
 
