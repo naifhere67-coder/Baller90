@@ -190,12 +190,22 @@ html[dir="rtl"] .score{text-align:left}html[dir="rtl"] .match-time{text-align:ri
   <div class="panel"><div class="panel-head"><h3 data-i18n="matchList">Match list</h3><span class="eyebrow"></span></div><div class="panel-body" id="allMatches"></div></div>
 </section>
 <section class="page" id="leagues">
-  <div class="section-head"><h2 data-i18n="leagueTables">League tables</h2><small>Sample standings</small></div>
-  <div class="toolbar"><select class="select" id="leagueSelect"><option>Premier League</option><option>La Liga</option><option>Saudi Pro League</option></select></div>
-  <div class="panel"><div class="panel-head"><h3 id="tableTitle">Premier League</h3><span class="eyebrow">SAMPLE TABLE</span></div><div class="table-wrap"><table class="standings"><thead><tr><th>#</th><th>Club</th><th>MP</th><th>W</th><th>D</th><th>L</th><th>Pts</th></tr></thead><tbody id="tableBody"></tbody></table></div></div>
+  <div class="section-head"><h2 data-i18n="leagueTables">League tables</h2><small>Updated standings</small></div>
+
+  <div class="toolbar">
+    <select class="select" id="leagueSelect">
+      <option>Premier League</option>
+      <option>La Liga</option>
+      <option>Champions League</option>
+      <option>Bundesliga</option>
+      <option>Serie A</option>
+      <option>Ligue 1</option>
+      <option>Saudi Pro League</option>
+    </select>
+  </div>    <div class="panel"><div class="panel-head"><h3 id="tableTitle">Premier League</h3><span class="eyebrow" id="tableStatus">WAITING...</span></div><div class="table-wrap"><table class="standings"><thead><tr><th>#</th><th>Club</th><th>MP</th><th>W</th><th>D</th><th>L</th><th>Pts</th></tr></thead><tbody id="tableBody"></tbody></table></div></div>
 </section>
 <section class="page" id="players">
-  <div class="section-head"><h2 data-i18n="playerSpotlight">Player spotlight</h2><small>Season-style demo stats</small></div>
+ <div class="section-head"><h2 data-i18n="playerSpotlight">Player spotlight</h2><small>Season-style demo stats</small></div>
   <div class="toolbar"><input class="search" id="playerSearch" placeholder="Search a player or club…" data-i18n-placeholder="searchPlayers"></div>
   <div class="player-grid" id="playerGrid"></div>
 </section>
@@ -218,6 +228,61 @@ const tables={
  "La Liga":[["Real Madrid",14,11,2,1,35],["Barcelona",14,10,2,2,32],["Atlético Madrid",14,9,3,2,30],["Girona",14,8,3,3,27],["Athletic Club",14,7,4,3,25]],
  "Saudi Pro League":[["Al Hilal",13,11,2,0,35],["Al Ittihad",13,9,2,2,29],["Al Nassr",13,9,1,3,28],["Al Ahli",13,8,2,3,26],["Al Ettifaq",13,6,3,4,21]]
 };
+const leagueCodes = {
+  "Premier League": "PL",
+  "La Liga": "PD",
+  "Champions League": "CL",
+  "Bundesliga": "BL1",
+  "Serie A": "SA",
+  "Ligue 1": "FL1"
+};
+
+async function loadStandings(leagueName) {
+  const code = leagueCodes[leagueName];
+
+  if (!code) {
+    console.log("No live standings API configured for:", leagueName);
+    return;
+  }
+
+  try {
+    const response = await fetch(
+      `/api/standings?league=${code}`
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.details || data.error);
+    }
+
+    const standings =
+      data.standings?.find(s => s.type === "TOTAL") ||
+      data.standings?.[0];
+
+    if (!standings?.table) {
+      throw new Error("Standings data not found");
+    }
+
+    tables[leagueName] = standings.table.map(team => [
+      team.team.name,
+      team.playedGames,
+      team.won,
+      team.draw,
+      team.lost,
+      team.points
+    ]);
+
+    console.log(leagueName + " standings loaded!");
+
+    return tables[leagueName];
+
+  } catch (error) {
+    console.error("Standings error:", error.message);
+    return null;
+  }
+}
+
 const players=[
  ["Kylian Mbappé","Real Madrid","ST",9.2,12,5],["Erling Haaland","Man City","ST",9.0,14,2],["Mohamed Salah","Liverpool","RW",8.9,10,7],["Lamine Yamal","Barcelona","RW",8.7,6,8],["Bukayo Saka","Arsenal","RW",8.6,7,6],["Salem Al-Dawsari","Al Hilal","LW",8.5,8,4]
 ];
@@ -306,7 +371,55 @@ function renderMatches(){
 }
 
 function renderLeagues(){document.getElementById("homeLeagues").innerHTML=leagues.map(l=>`<div class="league-row"><div class="league-left"><span class="league-icon">${l[0]}</span><span>${l[1]}<br><small style="color:var(--muted);font-weight:400">${l[2]}</small></span></div><span style="color:var(--muted)">›</span></div>`).join("")}
-function renderTable(){const name=document.getElementById("leagueSelect").value;document.getElementById("tableTitle").textContent=name;document.getElementById("tableBody").innerHTML=tables[name].map((r,i)=>`<tr><td class="rank">${i+1}</td><td class="club">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td class="pts">${r[5]}</td></tr>`).join("")}
+let standingsRequest = 0;
+
+async function renderTable() {
+  const requestId = ++standingsRequest;
+  const name = document.getElementById("leagueSelect").value;
+  const title = document.getElementById("tableTitle");
+  const body = document.getElementById("tableBody");
+  const status = document.getElementById("tableStatus");
+
+  title.textContent = name;
+  status.textContent = "LOADING...";
+  body.innerHTML = `<tr><td colspan="7">Loading standings...</td></tr>`;
+
+  let rows = null;
+
+  if (name === "Saudi Pro League") {
+    rows = tables[name] || null;
+    status.textContent = "DEMO DATA — NOT LIVE";
+  } else {
+    rows = await loadStandings(name);
+
+    if (requestId !== standingsRequest) return;
+
+    if (rows) {
+      status.textContent = "API STANDINGS";
+    } else if (tables[name]) {
+      rows = tables[name];
+      status.textContent = "DEMO DATA — API UNAVAILABLE";
+    } else {
+      status.textContent = "UNAVAILABLE";
+    }
+  }
+
+  if (requestId !== standingsRequest) return;
+
+  body.innerHTML = rows && rows.length
+    ? rows.map((r, i) => `
+        <tr>
+          <td class="rank">${i + 1}</td>
+          <td class="club">${r[0]}</td>
+          <td>${r[1]}</td>
+          <td>${r[2]}</td>
+          <td>${r[3]}</td>
+          <td>${r[4]}</td>
+          <td class="pts">${r[5]}</td>
+        </tr>
+      `).join("")
+    : `<tr><td colspan="7">Standings unavailable for this competition.</td></tr>`;
+  }
 function renderPlayers(){const q=(document.getElementById("playerSearch")?.value||"").toLowerCase();const arr=players.filter(p=>(p[0]+" "+p[1]).toLowerCase().includes(q));document.getElementById("playerGrid").innerHTML=arr.map(p=>`<article class="player"><div class="player-top"><div class="avatar">${p[0].split(" ").map(x=>x[0]).slice(0,2).join("")}</div><div class="rating">${p[3].toFixed(1)} <span style="font-size:10px">★</span></div></div><h4>${p[0]}</h4><p>${p[1]} · ${p[2]}</p><div class="stats"><div><b>${p[4]}</b>Goals</div><div><b>${p[5]}</b>Assists</div><div><b>${p[3].toFixed(1)}</b>Rating</div></div></article>`).join("")||`<div class="empty">No players found.</div>`}
 function go(page){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===page));document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));window.scrollTo({top:0,behavior:"smooth"})}
 document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
